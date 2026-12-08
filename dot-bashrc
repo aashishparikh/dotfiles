@@ -15,6 +15,12 @@ fi
 [ -r "$HOME/.bash_functions" ] && . "$HOME/.bash_functions"
 [ -r "$HOME/.bash_aliases" ] && . "$HOME/.bash_aliases"
 
+# Load optional machine-specific settings without putting them in this repo.
+[ -r "$HOME/.bashrc.local" ] && . "$HOME/.bashrc.local"
+
+# Use the system hostname unless this machine defines PROMPT_HOST locally.
+: "${PROMPT_HOST:=${HOSTNAME%%.*}}"
+
 # Update the Git branch and dirty marker before each prompt.
 update_git_prompt() {
   local branch
@@ -41,4 +47,4 @@ case ";${PROMPT_COMMAND:-};" in
 esac
 
 # White location, cyan branch, red dirty marker, then reset output color.
-PS1='\[\e[37m\]\u@\h:\w \[\e[0;36m\]$git_branch\[\e[0;31m\]$git_dirty\[\e[0m\]> \[\e[0m\]'
+PS1='\[\e[37m\]\u@$PROMPT_HOST:\w \[\e[0;36m\]$git_branch\[\e[0;31m\]$git_dirty\[\e[0m\]> \[\e[0m\]'

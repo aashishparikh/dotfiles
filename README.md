@@ -20,3 +20,14 @@ ln -sfn "$PWD/dot-hammerspoon/init.lua" "$HOME/.hammerspoon/init.lua"
 
 The Bash prompt works without the legacy `dot-bash/git-aware-prompt` module.
 That module remains self-contained for configurations that still source it.
+
+## Machine-specific prompt name
+
+The prompt normally uses the system hostname. To show a personal name without
+changing a managed computer's network identity, create `~/.bashrc.local`:
+
+```bash
+PROMPT_HOST=buffett
+```
+
+This local file is optional and is not stored in the portable dotfiles repo.
