@@ -1,11 +1,2 @@
-# source .bashrc
-[ -r ~/.bashrc ] && source ~/.bashrc
-
-# Added by Windsurf
-export PATH="/Users/aashishparikh/.codeium/windsurf/bin:$PATH"
-export PATH="/opt/homebrew/opt/libpq/bin:$PATH"
-[ -r ~/.deno/env ] && . "/Users/aashishparikh/.deno/env"
-# Added by LM Studio CLI (lms)
-export PATH="$PATH:/Users/aashishparikh/.lmstudio/bin"
-# End of LM Studio CLI section
-
+# Bash login shells load the interactive configuration from here.
+[ -r "$HOME/.bashrc" ] && . "$HOME/.bashrc"

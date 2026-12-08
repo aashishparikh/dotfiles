@@ -1,49 +1,44 @@
-# suppress default shell message
+# Silence macOS's notice about zsh being the default shell.
 export BASH_SILENCE_DEPRECATION_WARNING=1
 
-# extended globbing
+# Shell behavior retained from the original configuration.
 shopt -s extglob
-
-# path
-export PATH="/Users/aashishparikh/Library/Python/3.9/bin:/opt/homebrew/bin:/Users/aashishparikh/.local/bin:$PATH"
-
-# # nuke "bracketed paste" chars
-# PS1='\e[?2004l\h:\W \u\$ '
-
-# git-aware prompt
-export GITAWAREPROMPT=~/.bash/git-aware-prompt
-source $GITAWAREPROMPT/main.sh
-# export PS1="\e[?2004l\[\033;\007\]\u@\h:\w \[$txtcyn\]\$git_branch\[$txtred\]\$git_dirty\[$txtrst\]> "
-# export PS1="\[\e[0;32m\]\u@\h:\w \[$txtcyn\]\$git_branch\[$txtred\]\$git_dirty\[$txtrst\]> \[\e[0m\]"
-
-export DEVIN_COAUTHOR="${DEVIN_COAUTHOR:-$(git config user.name 2>/dev/null || whoami)}"
-
-# source ~/.bash_functions
-[ -r ~/.bash_functions ] && source ~/.bash_functions
-
-# source ~/.bash_aliases
-[ -r ~/.bash_aliases ] && source ~/.bash_aliases
-
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
-
 shopt -s checkwinsize
-set horizontal-scroll-mode off
 
+# Readline preferences apply only to interactive shells.
+if [[ $- == *i* ]]; then
+  bind 'set horizontal-scroll-mode off'
+  bind 'set enable-bracketed-paste off'
+fi
 
-# Disable bracketed paste
-bind 'set enable-bracketed-paste off'
+# Load optional personal helpers when installed.
+[ -r "$HOME/.bash_functions" ] && . "$HOME/.bash_functions"
+[ -r "$HOME/.bash_aliases" ] && . "$HOME/.bash_aliases"
 
-# White prompt + commands, default color for output
-PS1="\[\e[37m\]\u@\h:\w \[$txtcyn\]\$git_branch\[$txtred\]\$git_dirty\[$txtrst\]> \[\e[0m\]"
+# Update the Git branch and dirty marker before each prompt.
+update_git_prompt() {
+  local branch
+  git_branch=
+  git_dirty=
 
-[ -r ~/.deno/env ] && . "/Users/aashishparikh/.deno/env"
+  command -v git >/dev/null 2>&1 || return
 
-# Added by LM Studio CLI (lms)
-export PATH="$PATH:/Users/aashishparikh/.lmstudio/bin"
-# End of LM Studio CLI section
+  if branch=$(git symbolic-ref --quiet --short HEAD 2>/dev/null); then
+    :
+  elif branch=$(git rev-parse --short HEAD 2>/dev/null); then
+    branch="detached:$branch"
+  else
+    return
+  fi
 
-# (defunct) # ctrl-x (press/release) followed by 'd' inserts yyyymmdd
-# use hammerspoon instead
-# bind '"\C-xd":"$(date +%Y%m%d)\e\C-e"'
+  git_branch="[$branch]"
+  [ -n "$(git status --porcelain 2>/dev/null)" ] && git_dirty='*'
+}
+
+case ";${PROMPT_COMMAND:-};" in
+  *';update_git_prompt;'*) ;;
+  *) PROMPT_COMMAND="update_git_prompt${PROMPT_COMMAND:+; $PROMPT_COMMAND}" ;;
+esac
+
+# White location, cyan branch, red dirty marker, then reset output color.
+PS1='\[\e[37m\]\u@\h:\w \[\e[0;36m\]$git_branch\[\e[0;31m\]$git_dirty\[\e[0m\]> \[\e[0m\]'

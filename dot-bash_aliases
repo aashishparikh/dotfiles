@@ -1,67 +1,29 @@
-alias vi='vim -O'
+# Editor aliases.
+command -v vim >/dev/null 2>&1 && alias vi='vim -O'
 
-## ls
-# Colorize the ls output (macos)
-alias ls='ls -G'
-
-# Use a long listing format
+# Use the native color flag on macOS and GNU systems.
+case "$(uname -s 2>/dev/null)" in
+  Darwin) alias ls='ls -G' ;;
+  Linux)  alias ls='ls --color=auto' ;;
+esac
 alias ll='ls -la'
 
-# Colorize the egrep output (macos)
-alias egrep='egrep --color'
+command -v grep >/dev/null 2>&1 && alias egrep='grep -E --color=auto'
 
-## git
-# git log - pretty
-# alias  gl='git --no-pager log --pretty=tformat:"%>|(14)%h - %>(60)%ae, %>(14)%ar:%<(70,trunc) %s" --graph -n 10'
-# alias gl='git --no-pager log --pretty=format:"%C(yellow)%h%C(reset) %C(green)%ar%C(reset) %C(blue)%<(12,trunc)%an%C(reset) %s" --graph -n 10'
-# alias gl='git --no-pager log --pretty=format:"%C(auto)%h%C(reset) %C(dim)%ar%C(reset) %<(15,trunc)%an %s" --graph -n 10'
-# alias gl='git --no-pager log --pretty=format:"%h %ar %<(15,trunc)%an %s" --graph -n 10'
-# alias gl='git --no-pager log --pretty=tformat:"%>|(14)%h - %>(15)%ar, %<(15,trunc)%an: %s" --graph -n 10'
+# Git shortcuts.
+if command -v git >/dev/null 2>&1; then
+  alias gck='git checkout'
+  alias gb='git branch'
+  alias gst='git status'
+  alias gsl='git stash list'
+  alias ga='git add -u'
+  alias gca='git commit --amend'
 
-# git log - pretty + long
-# alias gll='git --no-pager log --pretty=tformat:"%>|(14)%h - %>(60)%ae, %>(14)%ar: %s" --graph -n 10'
+  # Restore Go toolchain files reported as modified.
+  alias gft='git status | grep modified | sed -e "s/.* \(go1.*$\)/\1/" | xargs git checkout --'
+fi
 
-# # Compact: fixed-width columns with right-aligned author names
-# alias gl='git --no-pager log --pretty=tformat:"%>|(14)%h - %>(15)%ar, %>(15,trunc)%an: %s" --graph -n 10'
-
-# # Full: fixed-width columns with right-aligned author names (no truncation)
-# alias gll='git --no-pager log --pretty=tformat:"%>|(14)%h - %ai, %>(15)%an: %s" --graph -n 10'
-
-# # Compact: shows "<your-name> + Devin" for Devin AI commits
-# alias gl='git --no-pager log --pretty=tformat:"%>|(14)%h - %>(15)%ar, %>(15,trunc)%an: %s%(trailers:key=Co-authored-by,valueonly,separator=%x2C )" --graph -n 10 | sed "s/Devin AI/$(whoami) + Devin/g"'
-# 
-# # Full: shows "<your-name> + Devin" for Devin AI commits
-# alias gll='git --no-pager log --pretty=tformat:"%>|(14)%h - %ai, %>(15)%an: %s%(trailers:key=Co-authored-by,valueonly,separator=%x2C )" --graph -n 10 | sed "s/Devin AI/$(whoami) + Devin/g"'
-
-# git checkout
-alias gck='git checkout'
-
-# git branch
-alias gb='git branch'
-
-# git status
-alias gst='git status'
-
-# git stash list
-alias gsl='git stash list'
-
-# git add - modified go files - a little buggy
-alias ga='git status -s | sed -e "s/^.*\ \(.*\)$/\1/" | xargs git add'
-
-# git fetch + rebase origin/main
-alias gfrm='git checkout main && git fetch && git rebase origin/main'
-
-# git fix toolchain
-alias gft='gst | egrep modified | sed -e "s/.* \(go1.*$\)/\1/" | xargs git checkout --'
-
-# git commit --amend
-alias gca='git commit --amend'
-
-# git checkout main
-alias gcm='git checkout main'
-
-# git checkout main + git pull + git cleanup
-alias gmpc='git checkout main && git pull && git cleanup'
-
-# temp 
-alias tg="pbpaste | sed '/^GET/{N;N;N;d;}' | pbcopy"
+# macOS clipboard cleanup helper.
+if command -v pbpaste >/dev/null 2>&1 && command -v pbcopy >/dev/null 2>&1; then
+  alias tg="pbpaste | sed '/^GET/{N;N;N;d;}' | pbcopy"
+fi
