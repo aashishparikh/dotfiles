@@ -1,0 +1,32 @@
+#!/bin/bash
+
+# Remove stale aliases so functions can replace them
+unalias gl 2>/dev/null
+unalias gll 2>/dev/null
+
+# SOH delimiter for awk (works on both macOS BSD awk and GNU awk)
+_GIT_LOG_SEP=$(printf '\x01')
+
+# Compact: "Devin AI" -> "<your-name> + Devin", supports gl -50
+gl() {
+  local n=10
+  [[ "$1" =~ ^-[0-9]+$ ]] && n="${1#-}"
+  git --no-pager log --pretty=tformat:"%h%x01%ar%x01%an%x01%s" --graph -n "$n" | awk -F"$_GIT_LOG_SEP" -v co="$DEVIN_COAUTHOR" '{
+    if (NF == 4) {
+      author = ($3 == "Devin AI" ? co " + Devin" : $3)
+      printf "%8s - %15s, %22s: %s\n", $1, $2, author, $4
+    } else { print }
+  }'
+}
+
+# Full: "Devin AI" -> "<your-name> + Devin", supports gll -50
+gll() {
+  local n=10
+  [[ "$1" =~ ^-[0-9]+$ ]] && n="${1#-}"
+  git --no-pager log --pretty=tformat:"%h%x01%ai%x01%an%x01%s" --graph -n "$n" | awk -F"$_GIT_LOG_SEP" -v co="$DEVIN_COAUTHOR" '{
+    if (NF == 4) {
+      author = ($3 == "Devin AI" ? co " + Devin" : $3)
+      printf "%8s - %s, %22s: %s\n", $1, $2, author, $4
+    } else { print }
+  }'
+}

@@ -1,0 +1,10 @@
+set nu
+set ruler
+set ts=3
+set et
+set ai
+set splitright
+set splitbelow
+set incsearch
+set hlsearch
+set encoding=utf-8
